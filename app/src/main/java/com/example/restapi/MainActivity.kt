@@ -7,40 +7,57 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
+import com.example.restapi.adapter.PostAdapter
 import com.example.restapi.adapter.UserAdapter
 import com.example.restapi.api.RetrofitInstance
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var userAdapter: UserAdapter
-    private lateinit var recyclerView: RecyclerView
+    private lateinit var postAdapter: PostAdapter
+    private lateinit var recyclerViewUsers: RecyclerView
+    private lateinit var recyclerViewPosts: RecyclerView
     private lateinit var progressBar: ProgressBar
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        recyclerView = findViewById(R.id.recyclerView)
+        recyclerViewUsers = findViewById(R.id.recyclerView)
+        recyclerViewPosts = findViewById(R.id.recyclerViewPosts)
         progressBar = findViewById(R.id.progressBar)
 
         userAdapter = UserAdapter(emptyList())
-        recyclerView.adapter = userAdapter
+        recyclerViewUsers.adapter = userAdapter
 
-        fetchUsers()
+        postAdapter = PostAdapter(emptyList())
+        recyclerViewPosts.adapter = postAdapter
+
+        fetchData()
     }
 
-    private fun fetchUsers() {
+    private fun fetchData() {
         progressBar.visibility = View.VISIBLE
         
         lifecycleScope.launch(Dispatchers.IO) {
             try {
-                val response = RetrofitInstance.api.getUsers()
-                withContext(Dispatchers.Main) {
-                    progressBar.visibility = View.GONE
-                    userAdapter.updateData(response)
+                coroutineScope {
+                    val usersDeferred = async { RetrofitInstance.api.getUsers() }
+                    val postsDeferred = async { RetrofitInstance.api.getPosts() }
+
+                    val users = usersDeferred.await()
+                    val posts = postsDeferred.await()
+
+                    withContext(Dispatchers.Main) {
+                        progressBar.visibility = View.GONE
+                        userAdapter.updateData(users)
+                        postAdapter.updateData(posts)
+                    }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
