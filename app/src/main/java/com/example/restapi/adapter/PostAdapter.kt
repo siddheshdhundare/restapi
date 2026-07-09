@@ -7,10 +7,14 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
+import com.example.restapi.CommentsBottomSheet
 import com.example.restapi.R
 import com.example.restapi.model.Post
 
-class PostAdapter(private var posts: List<Post>) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
+class PostAdapter(
+    private var posts: List<Post>,
+    private val onCommentClick: (Post) -> Unit
+) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
 
     class PostViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val ivProfile: ImageView = itemView.findViewById(R.id.ivProfile)
@@ -18,6 +22,8 @@ class PostAdapter(private var posts: List<Post>) : RecyclerView.Adapter<PostAdap
         val tvTimestamp: TextView = itemView.findViewById(R.id.tvTimestamp)
         val tvCaption: TextView = itemView.findViewById(R.id.tvCaption)
         val ivPostImage: ImageView = itemView.findViewById(R.id.ivPostImage)
+        val btnComment: View = itemView.findViewById(R.id.btnComment)
+        val tvCommentCount: TextView = itemView.findViewById(R.id.tvCommentCount)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostViewHolder {
@@ -38,6 +44,13 @@ class PostAdapter(private var posts: List<Post>) : RecyclerView.Adapter<PostAdap
             holder.ivPostImage.load(post.postImageUrl)
         } else {
             holder.ivPostImage.visibility = View.GONE
+        }
+
+        val commentCount = CommentsBottomSheet.getCommentCount(post.id)
+        holder.tvCommentCount.text = "($commentCount)"
+
+        holder.btnComment.setOnClickListener {
+            onCommentClick(post)
         }
     }
 

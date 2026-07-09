@@ -90,6 +90,15 @@
                 android:text="Comment"
                 app:icon="@android:drawable/ic_menu_send" />
 
+            <TextView
+                android:id="@+id/tvCommentCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="4dp"
+                android:text="(0)"
+                android:textSize="12sp" />
+
         </LinearLayout>
 
     </LinearLayout>
